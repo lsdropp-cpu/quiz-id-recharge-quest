@@ -9,14 +9,14 @@ import diamondIcon from "@/assets/diamond-icon.png";
 import { useFunnelTracking } from "@/hooks/useFunnelTracking";
 import { rechargePackages, type RechargeKey } from "@/lib/recharge-packages";
 import { localCheckoutUrl } from "@/lib/local-checkout-url";
-import { formatCopAmount, LOCAL_METHODS, type LocalMethodId } from "@/lib/xpag";
-import { getColombiaRechargePrices } from "@/lib/xpag.functions";
+import { formatLocalAmount, LOCAL_METHODS, type LocalMethodId } from "@/lib/xpag";
+import { getMexicoRechargePrices } from "@/lib/xpag.functions";
 import { Button } from "@/components/ui/button";
 
 const paymentMethods = LOCAL_METHODS.filter((m) => !m.disabled);
 
 export const Route = createFileRoute("/recharge")({
-  loader: () => getColombiaRechargePrices(),
+  loader: () => getMexicoRechargePrices(),
   head: () => ({
     meta: [
       { title: "Recarga de Diamantes — Free Fire" },
@@ -32,7 +32,7 @@ export const Route = createFileRoute("/recharge")({
 
 function RechargePage() {
   useFunnelTracking("recharge");
-  const { prices: copPrices, error: ratesError } = Route.useLoaderData();
+  const { prices: mxnPrices, error: ratesError } = Route.useLoaderData();
   const [selectedPack, setSelectedPack] = useState<RechargeKey | null>(null);
   const [selectedMethod, setSelectedMethod] = useState<LocalMethodId | null>(null);
   const [packRequiredHint, setPackRequiredHint] = useState(false);
@@ -42,7 +42,7 @@ function RechargePage() {
 
   const packages = rechargePackages.map((pkg) => ({
     ...pkg,
-    price: copPrices ? formatCopAmount(copPrices[pkg.key]) : "—",
+    price: mxnPrices ? formatLocalAmount(mxnPrices[pkg.key], "MXN") : "—",
   }));
 
   const chosenPackage = selectedPack ? packages.find((p) => p.key === selectedPack) : null;
@@ -162,7 +162,7 @@ function RechargePage() {
               Tus créditos se acreditarán a tu cuenta de juego tan pronto como recibamos la confirmación del pago. Además de los diamantes de bonificación, también recibirás una bonificación del 20% en los artículos del juego.
             </p>
             <p className="text-xs text-primary text-center font-medium">
-              ¡Precios mostrados en pesos colombianos (COP)!
+              ¡Precios mostrados en pesos mexicanos (MXN)!
             </p>
           </div>
 

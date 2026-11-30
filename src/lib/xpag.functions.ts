@@ -7,7 +7,7 @@ import {
   type XpagChargeInstruction,
 } from "./xpag";
 
-export const getColombiaRechargePrices = createServerFn({ method: "GET" }).handler(
+export const getMexicoRechargePrices = createServerFn({ method: "GET" }).handler(
   async (): Promise<{ prices: Record<RechargeKey, number> | null; error: string | null }> => {
     try {
       const { fetchLocalRates } = await import("./xpag.server");
@@ -16,13 +16,13 @@ export const getColombiaRechargePrices = createServerFn({ method: "GET" }).handl
       const { rates } = await fetchLocalRates();
       const prices = {} as Record<RechargeKey, number>;
       for (const pack of rechargePackages) {
-        prices[pack.key] = roundForCurrency(pack.priceUsd, rates.COP, "COP");
+        prices[pack.key] = roundForCurrency(pack.priceUsd, rates.MXN, "MXN");
       }
       return { prices, error: null };
     } catch (err) {
       return {
         prices: null,
-        error: err instanceof Error ? err.message : "No se pudieron cargar los precios en pesos colombianos.",
+        error: err instanceof Error ? err.message : "No se pudieron cargar los precios en pesos mexicanos.",
       };
     }
   },

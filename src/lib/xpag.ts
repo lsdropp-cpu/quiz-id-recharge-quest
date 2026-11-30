@@ -22,7 +22,6 @@ export const LOCAL_METHODS: LocalMethodMeta[] = [
     label: "OXXO",
     currency: "MXN",
     countryLabel: "México",
-    disabled: true,
     helperText: "Verás un código de barras para pagar en efectivo en cualquier tienda OXXO.",
     instructions: [
       "Ve a cualquier tienda OXXO.",
@@ -37,7 +36,6 @@ export const LOCAL_METHODS: LocalMethodMeta[] = [
     label: "SPEI",
     currency: "MXN",
     countryLabel: "México",
-    disabled: true,
     helperText: "Recibirás una CLABE exclusiva para transferir directo desde tu banco en México.",
     instructions: [
       "Abre la app de tu banco y elige transferir por SPEI.",
@@ -50,6 +48,7 @@ export const LOCAL_METHODS: LocalMethodMeta[] = [
     label: "Nequi",
     currency: "COP",
     countryLabel: "Colombia",
+    disabled: true,
     helperText: "Verás un código QR y un código para copiar y pegar desde la app Nequi.",
     instructions: [
       "Abre la aplicación Nequi.",
@@ -62,6 +61,7 @@ export const LOCAL_METHODS: LocalMethodMeta[] = [
     label: "Bre-B",
     currency: "COP",
     countryLabel: "Colombia",
+    disabled: true,
     helperText: "Verás un código QR y la llave Bre-B para pagar desde tu banco en Colombia.",
     instructions: [
       "Abre la app de tu banco en Colombia y entra a Bre-B.",

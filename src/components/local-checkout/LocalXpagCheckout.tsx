@@ -44,7 +44,7 @@ export default function LocalXpagCheckout({
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [fieldErrors, setFieldErrors] = useState<{ name?: string; email?: string }>({});
-  const [selectedMethod, setSelectedMethod] = useState<LocalMethodId>(initialMethod ?? "NEQUI");
+  const [selectedMethod, setSelectedMethod] = useState<LocalMethodId>(initialMethod ?? "OXXO");
   const [submitting, setSubmitting] = useState(false);
   const [chargeError, setChargeError] = useState<string | null>(null);
   const [charge, setCharge] = useState<XpagChargeInstruction | null>(null);
@@ -250,7 +250,7 @@ export default function LocalXpagCheckout({
                   </Button>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                <div className="grid grid-cols-2 gap-3">
                   {availableMethods.map((method) => {
                     const quote = options?.quotes[method.id];
                     const active = selectedMethod === method.id;

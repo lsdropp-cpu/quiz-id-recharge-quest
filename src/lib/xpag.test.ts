@@ -54,13 +54,13 @@ test("validates customer name, email, package, and payment method", () => {
   strictEqual(invalidEmail.success, false);
 });
 
-test("offers only Colombia local methods (Nequi and Bre-B) and hides Mexico and Brazil", () => {
+test("offers only Mexico local methods (OXXO and SPEI) and hides Colombia and Brazil", () => {
   const offered = getOfferedLocalMethods(["MXN", "COP", "BRL"]).map((m) => m.id);
   strictEqual(offered.includes("PIX"), false);
-  strictEqual(offered.includes("OXXO"), false);
-  strictEqual(offered.includes("SPEI"), false);
-  strictEqual(offered.includes("NEQUI"), true);
-  strictEqual(offered.includes("BREB"), true);
+  strictEqual(offered.includes("OXXO"), true);
+  strictEqual(offered.includes("SPEI"), true);
+  strictEqual(offered.includes("NEQUI"), false);
+  strictEqual(offered.includes("BREB"), false);
   strictEqual(offered.length, 2);
 });
 
