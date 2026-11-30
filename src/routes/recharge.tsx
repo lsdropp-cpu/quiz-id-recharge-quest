@@ -4,12 +4,12 @@ import { ArrowRight, Check, CheckCircle2 } from "lucide-react";
 import GarenaHeader from "@/components/GarenaHeader";
 import LiveViewersBadge from "@/components/LiveViewersBadge";
 import SocialProofToasts from "@/components/SocialProofToasts";
-import { MethodLogo } from "@/components/local-checkout/MethodBadges";
+import { CardWalletBadges, MethodLogo } from "@/components/local-checkout/MethodBadges";
 import diamondIcon from "@/assets/diamond-icon.png";
 import { useFunnelTracking } from "@/hooks/useFunnelTracking";
 import { rechargePackages, type RechargeKey } from "@/lib/recharge-packages";
-import { localCheckoutUrl } from "@/lib/local-checkout-url";
-import { formatLocalAmount, LOCAL_METHODS, type LocalMethodId } from "@/lib/xpag";
+import { rechargeDestinationUrl, type RechargePaymentChoice } from "@/lib/local-checkout-url";
+import { formatLocalAmount, LOCAL_METHODS } from "@/lib/xpag";
 import { getMexicoRechargePrices } from "@/lib/xpag.functions";
 import { Button } from "@/components/ui/button";
 
@@ -34,7 +34,7 @@ function RechargePage() {
   useFunnelTracking("recharge");
   const { prices: mxnPrices, error: ratesError } = Route.useLoaderData();
   const [selectedPack, setSelectedPack] = useState<RechargeKey | null>(null);
-  const [selectedMethod, setSelectedMethod] = useState<LocalMethodId | null>(null);
+  const [selectedMethod, setSelectedMethod] = useState<RechargePaymentChoice | null>(null);
   const [packRequiredHint, setPackRequiredHint] = useState(false);
   const [methodRequiredHint, setMethodRequiredHint] = useState(false);
   const packsRef = useRef<HTMLDivElement>(null);
@@ -53,7 +53,7 @@ function RechargePage() {
     methodsRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   };
 
-  const handleSelectMethod = (method: LocalMethodId) => {
+  const handleSelectMethod = (method: RechargePaymentChoice) => {
     setSelectedMethod(method);
     setMethodRequiredHint(false);
   };
@@ -66,9 +66,10 @@ function RechargePage() {
     }
     if (!selectedMethod) {
       setMethodRequiredHint(true);
+      methodsRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
-    const url = localCheckoutUrl(selectedPack, window.location.search);
+    const url = rechargeDestinationUrl(selectedPack, selectedMethod, window.location.search);
     if (url) window.location.href = url;
   };
 
@@ -210,6 +211,36 @@ function RechargePage() {
                   </button>
                 );
               })}
+
+              {(() => {
+                const isSelected = selectedMethod === "CARD_WALLET";
+                return (
+                  <button
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => handleSelectMethod("CARD_WALLET")}
+                    className={`relative col-span-2 flex min-h-28 cursor-pointer flex-col items-center justify-center rounded-xl border-2 px-3 pt-6 pb-4 text-center transition-all active:scale-[0.98] ${
+                      isSelected
+                        ? "border-primary ring-2 ring-primary/40 bg-card shadow-[0_0_20px_rgba(255,122,20,0.3)]"
+                        : "border-border bg-muted/40 hover:border-primary/60 hover:bg-card hover:shadow-[0_0_20px_rgba(255,122,20,0.15)]"
+                    }`}
+                  >
+                    {isSelected && (
+                      <span className="absolute left-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-primary-foreground shadow">
+                        <Check className="h-3.5 w-3.5" />
+                      </span>
+                    )}
+                    <span className="absolute -top-2 right-2 rounded-md bg-destructive px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-destructive-foreground shadow-sm">
+                      PROMO
+                    </span>
+                    <div className="mb-2.5">
+                      <CardWalletBadges />
+                    </div>
+                    <span className="text-sm font-bold text-foreground">Tarjeta de crédito/débito · Apple Pay · Google Pay</span>
+                    <span className="text-[11px] text-muted-foreground">Confirmación inmediata</span>
+                  </button>
+                );
+              })()}
             </div>
 
             {methodRequiredHint && (

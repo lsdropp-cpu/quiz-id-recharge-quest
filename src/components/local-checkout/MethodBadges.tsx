@@ -46,6 +46,30 @@ export function MethodLogo({ method, compact = false }: { method: LocalMethodId;
   }
 }
 
+export function CardWalletBadges() {
+  return (
+    <div className="flex flex-wrap items-center justify-center gap-1.5" aria-label="Visa, Mastercard, Apple Pay, Google Pay">
+      <svg viewBox="0 0 54 32" className="h-7 w-auto" aria-label="Visa">
+        <rect x="0.5" y="0.5" width="53" height="31" rx="5" fill="var(--method-white)" stroke="var(--method-border)" />
+        <text x="27" y="21" textAnchor="middle" fill="var(--method-blue)" fontWeight="900" fontStyle="italic" fontSize="14" fontFamily="Inter, sans-serif">VISA</text>
+      </svg>
+      <svg viewBox="0 0 54 32" className="h-7 w-auto" aria-label="Mastercard">
+        <rect x="0.5" y="0.5" width="53" height="31" rx="5" fill="var(--method-white)" stroke="var(--method-border)" />
+        <circle cx="21.5" cy="16" r="8" fill="var(--method-red)" />
+        <circle cx="32.5" cy="16" r="8" fill="var(--method-gold)" fillOpacity="0.9" />
+      </svg>
+      <svg viewBox="0 0 64 32" className="h-7 w-auto" aria-label="Apple Pay">
+        <rect x="0.5" y="0.5" width="63" height="31" rx="5" fill="var(--method-ink)" stroke="var(--method-border)" />
+        <text x="32" y="20" textAnchor="middle" fill="var(--method-white)" fontWeight="700" fontSize="11.5" fontFamily="Inter, sans-serif">Apple Pay</text>
+      </svg>
+      <svg viewBox="0 0 66 32" className="h-7 w-auto" aria-label="Google Pay">
+        <rect x="0.5" y="0.5" width="65" height="31" rx="5" fill="var(--method-white)" stroke="var(--method-border)" />
+        <text x="33" y="20" textAnchor="middle" fill="var(--method-ink)" fontWeight="700" fontSize="11" fontFamily="Inter, sans-serif">G Pay</text>
+      </svg>
+    </div>
+  );
+}
+
 export function XpagWordmark() {
   return (
     <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
