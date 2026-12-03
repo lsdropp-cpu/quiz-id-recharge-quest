@@ -80,6 +80,8 @@ function ErrorComponent({ error, reset }: import("@tanstack/react-router").Error
   );
 }
 
+const UTMIFY_ENABLED = false;
+
 const UTMIFY_SCRIPTS = [
   {
     src: "https://cdn.utmify.com.br/scripts/utms/latest.js",
@@ -117,7 +119,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: "/favicon.png",
       },
     ],
-    scripts: UTMIFY_SCRIPTS,
+    scripts: UTMIFY_ENABLED ? UTMIFY_SCRIPTS : [],
   }),
   shellComponent: RootShell,
   component: RootComponent,

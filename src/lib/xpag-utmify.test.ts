@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import { deepStrictEqual, strictEqual } from "node:assert/strict";
-import { buildXpagUtmifyPayload, sanitizeXpagTracking } from "./xpag-utmify.server";
+import { buildXpagUtmifyPayload, sanitizeXpagTracking, sendXpagSaleToUtmify, XPAG_UTMIFY_ENABLED } from "./xpag-utmify.server";
 
 test("builds waiting_payment and paid Utmify payloads with UTMs and COP cents", () => {
   const waiting = buildXpagUtmifyPayload({
@@ -73,4 +73,35 @@ test("sanitizes tracking params by trimming, dropping blanks, and capping length
   strictEqual(clean.utm_medium, undefined);
   strictEqual(clean.utm_campaign?.length, 150);
   strictEqual(clean.src, undefined);
+});
+
+test("XPag Utmify delivery is disabled for now and makes no network request", async () => {
+  strictEqual(XPAG_UTMIFY_ENABLED, false);
+  const prevToken = process.env["UTMIFY_API_TOKEN"];
+  const prevFetch = globalThis.fetch;
+  let called = false;
+  process.env["UTMIFY_API_TOKEN"] = "test-token";
+  globalThis.fetch = (async () => {
+    called = true;
+    return new Response("{}", { status: 200 });
+  }) as typeof fetch;
+  try {
+    const sent = await sendXpagSaleToUtmify({
+      requestNumber: "pr_disabled",
+      priceKey: "9",
+      method: "OXXO",
+      currency: "MXN",
+      amount: 194.38,
+      status: "paid",
+      createdAt: "2026-12-03T19:00:00.000Z",
+      customerName: "Carlos",
+      customerEmail: "carlos@example.com",
+    });
+    strictEqual(sent, false);
+    strictEqual(called, false);
+  } finally {
+    globalThis.fetch = prevFetch;
+    if (prevToken === undefined) delete process.env["UTMIFY_API_TOKEN"];
+    else process.env["UTMIFY_API_TOKEN"] = prevToken;
+  }
 });

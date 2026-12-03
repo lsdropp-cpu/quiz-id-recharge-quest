@@ -109,7 +109,10 @@ export function buildXpagUtmifyPayload(input: XpagUtmifySaleInput) {
   };
 }
 
+export const XPAG_UTMIFY_ENABLED = false;
+
 export async function sendXpagSaleToUtmify(input: XpagUtmifySaleInput): Promise<boolean> {
+  if (!XPAG_UTMIFY_ENABLED) return false;
   const token = process.env["UTMIFY_API_TOKEN"];
   if (!token) return false;
   try {

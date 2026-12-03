@@ -116,9 +116,10 @@ export function syncTikTokConsent() {
     consentEnabled = true;
   }
 }
+const UTMIFY_TIKTOK_ENABLED = false;
 let utmifyLoaded = false;
 function loadUtmifyPixel() {
-  if (utmifyLoaded || !mayTrack()) return;
+  if (!UTMIFY_TIKTOK_ENABLED || utmifyLoaded || !mayTrack()) return;
   utmifyLoaded = true;
   // The Utmify loader reads the global tikTokPixelId at execution time, so chain the loads:
   // each pixel id is set right before its own script runs, never overwritten by the next one.
