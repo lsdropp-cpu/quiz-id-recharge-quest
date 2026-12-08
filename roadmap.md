@@ -1,3 +1,6 @@
+# Recharge direct-to-checkout
+- [x] Remove the /recharge payment-method step so selecting a pack goes straight to the USD Shopify checkout with campaign parameters preserved.
+
 # XPag local checkout
 - [x] Create isolated /local customer details and local payment selection, leaving existing checkouts and funnels untouched.
 - [x] Verified account connection and real OXXO/Nequi instruction generation through /local, matching signed totals and pending status polling; eight tests pass and mobile has no horizontal overflow. No payment submitted; paid confirmation and fulfillment remain unverified. Existing advertising requests still report fetch failures.

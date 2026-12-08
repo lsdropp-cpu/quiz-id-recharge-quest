@@ -1,18 +1,14 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowRight, Check, CheckCircle2 } from "lucide-react";
+import { Check, CheckCircle2 } from "lucide-react";
 import GarenaHeader from "@/components/GarenaHeader";
 import LiveViewersBadge from "@/components/LiveViewersBadge";
 import SocialProofToasts from "@/components/SocialProofToasts";
-import { CardWalletBadges, MethodLogo } from "@/components/local-checkout/MethodBadges";
 import diamondIcon from "@/assets/diamond-icon.png";
 import { useFunnelTracking } from "@/hooks/useFunnelTracking";
 import { formatRechargePrice, rechargePackages, type RechargeKey } from "@/lib/recharge-packages";
-import { rechargeDestinationUrl, type RechargePaymentChoice } from "@/lib/local-checkout-url";
-import { LOCAL_METHODS } from "@/lib/xpag";
+import { rechargeDestinationUrl } from "@/lib/local-checkout-url";
 import { Button } from "@/components/ui/button";
-
-const paymentMethods = LOCAL_METHODS.filter((m) => !m.disabled);
 
 export const Route = createFileRoute("/recharge")({
   head: () => ({
@@ -31,42 +27,15 @@ export const Route = createFileRoute("/recharge")({
 function RechargePage() {
   useFunnelTracking("recharge");
   const [selectedPack, setSelectedPack] = useState<RechargeKey | null>(null);
-  const [selectedMethod, setSelectedMethod] = useState<RechargePaymentChoice | null>(null);
-  const [packRequiredHint, setPackRequiredHint] = useState(false);
-  const [methodRequiredHint, setMethodRequiredHint] = useState(false);
-  const packsRef = useRef<HTMLDivElement>(null);
-  const methodsRef = useRef<HTMLDivElement>(null);
 
   const packages = rechargePackages.map((pkg) => ({
     ...pkg,
     price: formatRechargePrice(pkg.priceUsd),
   }));
 
-  const chosenPackage = selectedPack ? packages.find((p) => p.key === selectedPack) : null;
-
   const handleSelectPack = (key: RechargeKey) => {
     setSelectedPack(key);
-    setPackRequiredHint(false);
-    methodsRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  };
-
-  const handleSelectMethod = (method: RechargePaymentChoice) => {
-    setSelectedMethod(method);
-    setMethodRequiredHint(false);
-  };
-
-  const handleContinueToCheckout = () => {
-    if (!selectedPack) {
-      setPackRequiredHint(true);
-      packsRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-      return;
-    }
-    if (!selectedMethod) {
-      setMethodRequiredHint(true);
-      methodsRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-      return;
-    }
-    const url = rechargeDestinationUrl(selectedPack, window.location.search);
+    const url = rechargeDestinationUrl(key, window.location.search);
     if (url) window.location.href = url;
   };
 
@@ -95,19 +64,13 @@ function RechargePage() {
             </div>
           </div>
 
-          <div ref={packsRef} className="bg-card rounded-2xl shadow-lg p-4 sm:p-6 mb-3 sm:mb-4">
+          <div className="bg-card rounded-2xl shadow-lg p-4 sm:p-6 mb-3 sm:mb-4">
             <div className="flex items-center gap-2.5 sm:gap-3 mb-3 sm:mb-4">
               <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-bold shrink-0">
                 2
               </div>
               <h2 className="text-base sm:text-lg font-bold text-foreground">Elige tu recarga con bono</h2>
             </div>
-
-            {packRequiredHint && (
-              <p role="alert" className="mb-3 rounded-lg border border-primary/40 bg-primary/10 px-3 py-2 text-xs font-medium text-primary">
-                Primero elige un paquete de diamantes y después selecciona tu método de pago.
-              </p>
-            )}
 
             <div className="grid grid-cols-2 gap-2 sm:gap-3 mb-4">
               {packages.map((pkg) => {
@@ -151,103 +114,11 @@ function RechargePage() {
             </div>
 
             <p className="text-xs text-muted-foreground text-center mb-2 leading-relaxed">
-              Tus créditos se acreditarán a tu cuenta de juego tan pronto como recibamos la confirmación del pago. Además de los diamantes de bonificación, también recibirás una bonificación del 20% en los artículos del juego.
+              Toca el paquete que quieras y te llevamos directo al pago. Tus créditos se acreditarán a tu cuenta de juego tan pronto como recibamos la confirmación del pago. Además de los diamantes de bonificación, también recibirás una bonificación del 20% en los artículos del juego.
             </p>
             <p className="text-xs text-primary text-center font-medium">
               ¡Precios mostrados en dólares estadounidenses (USD)!
             </p>
-          </div>
-
-          <div ref={methodsRef} className="bg-card rounded-2xl shadow-lg p-4 sm:p-6 mb-3 sm:mb-4">
-            <div className="flex items-center gap-2.5 sm:gap-3 mb-2">
-              <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-bold shrink-0">
-                3
-              </div>
-              <h2 className="text-base sm:text-lg font-bold text-foreground">Método de pago</h2>
-            </div>
-            <p className="mb-4 text-xs text-muted-foreground">
-              {chosenPackage
-                ? `Paquete seleccionado: ${chosenPackage.diamonds} Diamantes (${chosenPackage.price}). Elige cómo quieres pagar:`
-                : "Selecciona tu paquete arriba y luego elige tu método de pago:"}
-            </p>
-
-            <div className="grid grid-cols-2 gap-3">
-              {paymentMethods.map((method) => {
-                const isSelected = selectedMethod === method.id;
-                return (
-                  <button
-                    key={method.id}
-                    type="button"
-                    aria-pressed={isSelected}
-                    onClick={() => handleSelectMethod(method.id)}
-                    className={`relative flex min-h-28 cursor-pointer flex-col items-center justify-center rounded-xl border-2 px-3 pt-6 pb-4 text-center transition-all active:scale-[0.98] ${
-                      isSelected
-                        ? "border-primary ring-2 ring-primary/40 bg-card shadow-[0_0_20px_rgba(255,122,20,0.3)]"
-                        : "border-border bg-muted/40 hover:border-primary/60 hover:bg-card hover:shadow-[0_0_20px_rgba(255,122,20,0.15)]"
-                    }`}
-                  >
-                    {isSelected && (
-                      <span className="absolute left-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-primary-foreground shadow">
-                        <Check className="h-3.5 w-3.5" />
-                      </span>
-                    )}
-                    <span className="absolute -top-2 right-2 rounded-md bg-destructive px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-destructive-foreground shadow-sm">
-                      PROMO
-                    </span>
-                    <div className="mb-2 flex h-12 items-center justify-center rounded-lg bg-[var(--method-white)] px-3 py-1.5 shadow-xs">
-                      <MethodLogo method={method.id} />
-                    </div>
-                    <span className="text-sm font-bold text-foreground">{method.label}</span>
-                    <span className="text-[11px] text-muted-foreground">{method.countryLabel}</span>
-                  </button>
-                );
-              })}
-
-              {(() => {
-                const isSelected = selectedMethod === "CARD_WALLET";
-                return (
-                  <button
-                    type="button"
-                    aria-pressed={isSelected}
-                    onClick={() => handleSelectMethod("CARD_WALLET")}
-                    className={`relative col-span-2 flex min-h-28 cursor-pointer flex-col items-center justify-center rounded-xl border-2 px-3 pt-6 pb-4 text-center transition-all active:scale-[0.98] ${
-                      isSelected
-                        ? "border-primary ring-2 ring-primary/40 bg-card shadow-[0_0_20px_rgba(255,122,20,0.3)]"
-                        : "border-border bg-muted/40 hover:border-primary/60 hover:bg-card hover:shadow-[0_0_20px_rgba(255,122,20,0.15)]"
-                    }`}
-                  >
-                    {isSelected && (
-                      <span className="absolute left-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-primary-foreground shadow">
-                        <Check className="h-3.5 w-3.5" />
-                      </span>
-                    )}
-                    <span className="absolute -top-2 right-2 rounded-md bg-destructive px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-destructive-foreground shadow-sm">
-                      PROMO
-                    </span>
-                    <div className="mb-2.5">
-                      <CardWalletBadges />
-                    </div>
-                    <span className="text-sm font-bold text-foreground">Tarjeta de crédito/débito · Apple Pay · Google Pay</span>
-                    <span className="text-[11px] text-muted-foreground">Confirmación inmediata</span>
-                  </button>
-                );
-              })()}
-            </div>
-
-            {methodRequiredHint && (
-              <p role="alert" className="mt-3 rounded-lg border border-primary/40 bg-primary/10 px-3 py-2 text-xs font-medium text-primary">
-                Selecciona un método de pago para continuar.
-              </p>
-            )}
-
-            <Button
-              type="button"
-              onClick={handleContinueToCheckout}
-              className="go-to-checkout mt-4 inline-flex h-auto w-full items-center justify-center gap-2 rounded-xl bg-primary px-6 py-4 text-base font-bold text-primary-foreground shadow-[0_0_24px_rgba(255,122,20,0.35)] transition-all hover:opacity-95 active:scale-[0.99]"
-            >
-              Comprar ahora
-              <ArrowRight className="h-5 w-5" />
-            </Button>
           </div>
         </div>
       </main>
