@@ -30,18 +30,25 @@ test("never points at Shopify and rejects unknown packs", () => {
   strictEqual(localCheckoutUrl("42", ""), null);
 });
 
-test("routes card/Apple Pay/Google Pay on /recharge to Shopify and OXXO/SPEI to /local", () => {
-  const cardUrl = rechargeDestinationUrl("9", "CARD_WALLET", "?utm_source=fb&utm_campaign=mx");
-  ok(cardUrl && cardUrl.includes("qqs5hg-h4.myshopify.com/cart/49462223175777:1"));
-  ok(cardUrl && cardUrl.includes("utm_source=fb"));
-  ok(cardUrl && cardUrl.includes("utm_campaign=mx"));
+test("routes all six /recharge packs to their USD Shopify checkout", () => {
+  const variants = {
+    "9": "49462223175777",
+    "15": "49462223208545",
+    "19": "49462223241313",
+    "25": "49462223274081",
+    "29": "49462223306849",
+    "35": "49462223339617",
+  } as const;
 
-  strictEqual(
-    rechargeDestinationUrl("9", "OXXO", "?utm_source=fb&utm_campaign=mx"),
-    "/local?p=9&utm_source=fb&utm_campaign=mx",
-  );
-  strictEqual(
-    rechargeDestinationUrl("19", "SPEI", "?utm_source=fb"),
-    "/local?p=19&utm_source=fb",
-  );
+  for (const [key, variant] of Object.entries(variants)) {
+    const url = rechargeDestinationUrl(key as keyof typeof variants);
+    ok(url?.startsWith(`https://qqs5hg-h4.myshopify.com/cart/${variant}:1?`), `wrong destination for pack ${key}: ${url}`);
+  }
+});
+
+test("preserves campaign parameters in the /recharge Shopify handoff", () => {
+  const url = rechargeDestinationUrl("9", "?utm_source=fb&utm_campaign=mx");
+  ok(url && url.includes("utm_source=fb"));
+  ok(url && url.includes("utm_campaign=mx"));
+  ok(url && !url.includes("/local"));
 });

@@ -7,16 +7,14 @@ import SocialProofToasts from "@/components/SocialProofToasts";
 import { CardWalletBadges, MethodLogo } from "@/components/local-checkout/MethodBadges";
 import diamondIcon from "@/assets/diamond-icon.png";
 import { useFunnelTracking } from "@/hooks/useFunnelTracking";
-import { rechargePackages, type RechargeKey } from "@/lib/recharge-packages";
+import { formatRechargePrice, rechargePackages, type RechargeKey } from "@/lib/recharge-packages";
 import { rechargeDestinationUrl, type RechargePaymentChoice } from "@/lib/local-checkout-url";
-import { formatLocalAmount, LOCAL_METHODS } from "@/lib/xpag";
-import { getMexicoRechargePrices } from "@/lib/xpag.functions";
+import { LOCAL_METHODS } from "@/lib/xpag";
 import { Button } from "@/components/ui/button";
 
 const paymentMethods = LOCAL_METHODS.filter((m) => !m.disabled);
 
 export const Route = createFileRoute("/recharge")({
-  loader: () => getMexicoRechargePrices(),
   head: () => ({
     meta: [
       { title: "Recarga de Diamantes — Free Fire" },
@@ -32,7 +30,6 @@ export const Route = createFileRoute("/recharge")({
 
 function RechargePage() {
   useFunnelTracking("recharge");
-  const { prices: mxnPrices, error: ratesError } = Route.useLoaderData();
   const [selectedPack, setSelectedPack] = useState<RechargeKey | null>(null);
   const [selectedMethod, setSelectedMethod] = useState<RechargePaymentChoice | null>(null);
   const [packRequiredHint, setPackRequiredHint] = useState(false);
@@ -42,7 +39,7 @@ function RechargePage() {
 
   const packages = rechargePackages.map((pkg) => ({
     ...pkg,
-    price: mxnPrices ? formatLocalAmount(mxnPrices[pkg.key], "MXN") : "—",
+    price: formatRechargePrice(pkg.priceUsd),
   }));
 
   const chosenPackage = selectedPack ? packages.find((p) => p.key === selectedPack) : null;
@@ -69,7 +66,7 @@ function RechargePage() {
       methodsRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
-    const url = rechargeDestinationUrl(selectedPack, selectedMethod, window.location.search);
+    const url = rechargeDestinationUrl(selectedPack, window.location.search);
     if (url) window.location.href = url;
   };
 
@@ -109,12 +106,6 @@ function RechargePage() {
             {packRequiredHint && (
               <p role="alert" className="mb-3 rounded-lg border border-primary/40 bg-primary/10 px-3 py-2 text-xs font-medium text-primary">
                 Primero elige un paquete de diamantes y después selecciona tu método de pago.
-              </p>
-            )}
-
-            {ratesError && (
-              <p role="alert" className="mb-3 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs font-medium text-destructive">
-                {ratesError}
               </p>
             )}
 
@@ -163,7 +154,7 @@ function RechargePage() {
               Tus créditos se acreditarán a tu cuenta de juego tan pronto como recibamos la confirmación del pago. Además de los diamantes de bonificación, también recibirás una bonificación del 20% en los artículos del juego.
             </p>
             <p className="text-xs text-primary text-center font-medium">
-              ¡Precios mostrados en pesos mexicanos (MXN)!
+              ¡Precios mostrados en dólares estadounidenses (USD)!
             </p>
           </div>
 

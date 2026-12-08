@@ -26,13 +26,6 @@ export function localCheckoutUrl(key: string, search = "", method?: LocalMethodI
   return `/local?${params.toString()}`;
 }
 
-export function rechargeDestinationUrl(
-  key: RechargeKey,
-  choice: RechargePaymentChoice,
-  search = "",
-): string | null {
-  if (choice === "CARD_WALLET") {
-    return usdShopifyCheckoutUrl(key, search);
-  }
-  return localCheckoutUrl(key, search);
+export function rechargeDestinationUrl(key: RechargeKey, search = ""): string | null {
+  return usdShopifyCheckoutUrl(key, search);
 }
